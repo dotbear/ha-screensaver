@@ -121,7 +121,8 @@ user's photo folder.
 still each time it becomes the active slide, then cross-fades back. The `<video>` is
 built in `playMotion()` and destroyed in `removeMotion()` so a display left running for
 weeks never holds more than one decoder. Night mode, now playing mode, and leaving the
-screensaver all call `stopMotion()`.
+screensaver all call `stopMotion()`. Like motion playback, the **doorbell camera override**
+(above) is an overlay that sits on top of all four modes rather than a fifth mode.
 
 Night mode is evaluated in the clock tick, so crossing either boundary switches modes in place while the screensaver runs. `setNightMode()` is the single entry point and no-ops when the state is unchanged. `isNightTime()` handles windows that wrap past midnight; a zero-length window (start == end) disables it. Weather and media polling short-circuit on `isNightActive`.
 
@@ -140,7 +141,7 @@ The HA frontend leaks memory when left open for extended periods (a known commun
 - **`send_from_directory` for photo serving** — never replace this, it prevents path traversal
 - **Photo list is not cached** — `/api/photos` rescans on every request so new photos appear immediately
 - **Gunicorn in production** — `run.sh` starts Gunicorn (2 workers, 4 threads); `app.py` `__main__` is for local dev only
-- **`/api/media/image` only proxies media-player/image image endpoints and refuses redirects** — its Supervisor token must never reach arbitrary HA APIs or another host
+- **`/api/media/image` only proxies media-player/image endpoints and refuses redirects** — its Supervisor token must never reach arbitrary HA APIs or another host
 - **Media controls require same-origin JSON POSTs** — don't re-enable wildcard CORS or let demo controls call real HA services
 - **Asset URLs must stay ingress-relative and percent-encoded** — absolute `/photos` and `/api` paths escape the ingress prefix
 - **Conversion locks and geocoding limits span all Gunicorn workers** — per-process globals cannot enforce them; never prune scratch files or unlink live lock inodes
